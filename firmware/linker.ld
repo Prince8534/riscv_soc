@@ -1,32 +1,34 @@
-OUTPUT_ARCH( "riscv" )
+OUTPUT_ARCH(riscv)
 ENTRY(_start)
 
-MEMORY
-{
-    /* 8 KB RAM starting at address 0x00000000 */
-    RAM (rwx) : ORIGIN = 0x00000000, LENGTH = 8K
+MEMORY {
+    /* 8 KB of On-Chip RAM starting at Address 0 */
+    RAM (rwx) : ORIGIN = 0x00000000, LENGTH = 8192
 }
 
-SECTIONS
-{
-    /* Code section */
+SECTIONS {
+    /* 1. Executable Code */
     .text : {
-        *(.text._start)  /* Ensure _start from crt0.s is at address 0x0 */
-        *(.text*)
+        *(.text.init)  /* Boot code (crt0.s) must go first! */
+        *(.text*)      /* All other C functions */
     } > RAM
 
-    /* Read-only data (constants, strings) */
+    /* 2. Read-Only Data (Strings, Printf Formats, Constants) */
     .rodata : {
         *(.rodata*)
+        *(.srodata*)   /* RISC-V specific small strings */
     } > RAM
 
-    /* Initialized data variables */
+    /* 3. Initialized Variables (e.g., int x = 5;) */
     .data : {
         *(.data*)
+        *(.sdata*)
     } > RAM
 
-    /* Uninitialized data variables */
+    /* 4. Uninitialized Variables (e.g., int y;) */
     .bss : {
         *(.bss*)
+        *(.sbss*)
+        *(COMMON)
     } > RAM
 }

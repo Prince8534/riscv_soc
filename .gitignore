@@ -1,0 +1,8 @@
+# Simulation trace files and outputs
+sim/*.vcd
+sim/*.out
+
+# Compiled firmware binaries
+firmware/*.elf
+firmware/*.bin
+firmware/*.hex
